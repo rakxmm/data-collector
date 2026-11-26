@@ -10,6 +10,7 @@
 /** @var array $summary [name => list of durations] */
 /** @var array $exportParams day, measure and separator for the export form */
 /** @var array $exportColumns [key => header] offered in the export */
+/** @var bool $exportHasAnswers the export offers question columns */
 
 require __DIR__ . '/header.php';
 ?>
@@ -40,6 +41,11 @@ require __DIR__ . '/header.php';
                     <?php foreach ($measuredPhases as $phase): ?>
                         <option value="<?= $phase['id'] ?>" <?= $measure === (string) $phase['id'] ? 'selected' : '' ?>>
                             <?= e(_t('Records.WITH_PHASE', 'fáza: {name}', ['name' => $phase['name']])) ?>
+                        </option>
+                    <?php endforeach ?>
+                    <?php foreach ($questions as $question): ?>
+                        <option value="q<?= $question['id'] ?>" <?= $measure === 'q' . $question['id'] ? 'selected' : '' ?>>
+                            <?= e(_t('Records.WITH_QUESTION', 'otázka: {name}', ['name' => $question['name']])) ?>
                         </option>
                     <?php endforeach ?>
                 </select>
@@ -79,6 +85,14 @@ require __DIR__ . '/header.php';
                     <label class="check"><input type="radio" name="format" value="csv" checked> .csv</label>
                     <label class="check"><input type="radio" name="format" value="txt"> .txt</label>
                 </div>
+                <?php if ($exportHasAnswers): ?>
+                    <span class="field-label"><?= _t('Records.EXPORT_ANSWERS', 'Odpovede') ?></span>
+                    <div class="export-formats">
+                        <label class="check"><input type="radio" name="answers" value="text" checked> <?= _t('Records.ANSWERS_TEXT', 'text') ?></label>
+                        <label class="check"><input type="radio" name="answers" value="codes"> <?= _t('Records.ANSWERS_CODES', 'čísla') ?></label>
+                    </div>
+                    <p class="export-hint"><?= _t('Records.ANSWERS_HINT', 'Čísla idú podľa poradia možností od 0, pri áno / nie je áno = 0 a nie = 1.') ?></p>
+                <?php endif ?>
                 <button class="btn btn-primary"><?= _t('Records.DOWNLOAD', 'Stiahnuť') ?></button>
             </form>
         </details>

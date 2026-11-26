@@ -30,7 +30,8 @@ function export_columns(string $measure): array
 }
 
 // [column key => value] for one customer, see export_columns().
-function export_values(array $customer, array $questions): array
+// $codes: answers as numbers (see answer_code()) instead of their text.
+function export_values(array $customer, array $questions, bool $codes = false): array
 {
     $values = [
         'number' => $customer['id'],
@@ -42,7 +43,8 @@ function export_values(array $customer, array $questions): array
     }
     $answers = get_answers($customer['id']);
     foreach ($questions as $question) {
-        $values['question-' . $question['id']] = answer_label($question, $answers[$question['id']] ?? null);
+        $answer = $answers[$question['id']] ?? null;
+        $values['question-' . $question['id']] = $codes ? answer_code($question, $answer) : answer_label($question, $answer);
     }
     return $values;
 }
@@ -50,7 +52,7 @@ function export_values(array $customer, array $questions): array
 // One row per customer, filtered like the records table. $keys picks columns, [] = all.
 // A single column is exported as a plain list of values: no header and no empty rows.
 // Durations are seconds with two decimals and a decimal point.
-function export_csv_rows(string $day, string $measure, array $keys = []): array
+function export_csv_rows(string $day, string $measure, array $keys = [], bool $codes = false): array
 {
     $available = export_columns($measure);
     $columns = array_intersect_key($available, array_flip($keys)) ?: $available;
@@ -66,7 +68,7 @@ function export_csv_rows(string $day, string $measure, array $keys = []): array
             continue;
         }
 
-        $values = export_values($customer, $questions);
+        $values = export_values($customer, $questions, $codes);
         $arrivalDay = day_of($customer['arrived_at']);
         $values['gap'] = isset($lastArrival[$arrivalDay])
             ? decimal_seconds($customer['arrived_at'] - $lastArrival[$arrivalDay])

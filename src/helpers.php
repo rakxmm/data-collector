@@ -64,7 +64,7 @@ function requested_day(): string
 function requested_measure(): string
 {
     $measure = $_GET['measure'] ?? '';
-    return preg_match('/^(whole|arrival|\d+)$/', $measure) ? $measure : '';
+    return preg_match('/^(whole|arrival|\d+|q\d+)$/', $measure) ? $measure : '';
 }
 
 // "Čakanie v rade" -> "cakanie-v-rade", safe for file names.
@@ -135,6 +135,15 @@ function answer_label(array $question, ?int $value): string
     }
 
     return $value === 1 ? _t('Common.YES_LOWER', 'áno') : _t('Common.NO_LOWER', 'nie');
+}
+
+// The answer as its position among the choices, counted from 0: yes = 0, no = 1, or 0, 1, 2… for choices.
+function answer_code(array $question, ?int $value): string
+{
+    if ($value === null) {
+        return '';
+    }
+    return (string) (question_options($question) ? $value - 1 : 1 - $value);
 }
 
 function average(array $values): ?float

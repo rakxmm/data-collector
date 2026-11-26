@@ -47,7 +47,7 @@ function phases_for_measure(string $measure): array
 {
     $phases = get_steps_for_export('phase');
     return match (true) {
-        $measure === 'arrival' => [],
+        $measure === 'arrival', str_starts_with($measure, 'q') => [],
         ctype_digit($measure) => array_values(array_filter($phases, fn($phase) => (string) $phase['id'] === $measure)),
         default => $phases,
     };
@@ -60,6 +60,7 @@ function measure_label(string $measure): string
         $measure === '' => '',
         $measure === 'whole' => _t('Measure.WHOLE_VISIT', 'celý priebeh'),
         $measure === 'arrival' => _t('Measure.ARRIVAL_ONLY', 'len príchod'),
+        str_starts_with($measure, 'q') => get_step((int) substr($measure, 1))['name'] ?? '',
         default => get_step((int) $measure)['name'] ?? '',
     };
 }

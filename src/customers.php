@@ -34,11 +34,17 @@ function filter_by_day(array $customers, string $day): array
 }
 
 // $measure: '' = everything, 'whole', 'arrival', or a phase id = every record where that phase was measured,
-// both alone and as part of the whole visit.
+// both alone and as part of the whole visit, or 'q' + question id = every record with an answer to that question.
 function filter_by_measure(array $customers, string $measure): array
 {
     if ($measure === '') {
         return $customers;
+    }
+
+    if (str_starts_with($measure, 'q')) {
+        $ids = query('SELECT customer_id FROM answers WHERE step_id = ?', [(int) substr($measure, 1)])
+            ->fetchAll(PDO::FETCH_COLUMN);
+        return array_values(array_filter($customers, fn($customer) => in_array($customer['id'], $ids)));
     }
 
     if (ctype_digit($measure)) {

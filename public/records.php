@@ -34,6 +34,7 @@ if (in_array($measure, ['', 'whole'], true)) {
 
 $exportParams = ['day' => $day, 'measure' => $measure, 'sep' => $separator];
 $exportColumns = export_columns($measure);
+$exportHasAnswers = (bool) array_filter(array_keys($exportColumns), fn($key) => str_starts_with($key, 'question-'));
 
 $pageTitle = _t('Nav.RECORDS', 'Záznamy');
 $activeTab = 'records.php';
