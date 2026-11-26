@@ -3,7 +3,7 @@
 // Columns the export offers for a measure filter, [key => header], in export order.
 // Arrivals only: number, arrival time and seconds since the previous arrival that day.
 // Otherwise: number, phase durations in seconds (two decimals), total time (whole visits only)
-// and answers to the questions.
+// and answers to the questions. A question filter: number and the answer to that question.
 function export_columns(string $measure): array
 {
     $seconds = _t('Export.SECONDS', '(s)');
@@ -24,6 +24,10 @@ function export_columns(string $measure): array
         $columns['total'] = _t('Export.TOTAL', 'Celkom') . " $seconds";
     }
     foreach (get_steps_for_export('question') as $question) {
+        // Filtering by a question offers only that question.
+        if (str_starts_with($measure, 'q') && $measure !== 'q' . $question['id']) {
+            continue;
+        }
         $columns['question-' . $question['id']] = $question['name'];
     }
     return $columns;
